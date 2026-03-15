@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juego Seguridad y Privacidad de la Información | Oficina de Sistemas - Regional Sucre</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    :root {
+      --sena-green: #16a34a;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 16px;
+    }
+    .container {
+      width: 90%;
+      max-width: 700px;
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: clamp(20px, 4.8vw, 26px); margin: 0; }
+    .subtitle {
+      margin-top: 6px;
+      font-size: clamp(14px, 3.8vw, 16px);
+      font-weight: 700;
+      color: var(--sena-green);
+    }
+    .question { font-size: clamp(16px, 4.2vw, 20px); margin: 20px 0; }
+    button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: clamp(14px, 3.8vw, 16px);
+    }
+    .correct { background: #16a34a; color: white; }
+    .wrong { background: #dc2626; color: white; }
+    .neutral { background: white; color: black; }
+    #nextBtn {
+      background: #2563eb;
+      color: white;
+      display: none;
+    }
+    .progress {
+      height: 10px;
+      background: #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: white;
+      width: 0%;
+    }
+    .explanation {
+      margin-top: 15px;
+      background: #334155;
+      padding: 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    #panelJuego {
+      flex-wrap: wrap;
+      gap: 8px;
+      row-gap: 6px;
+    }
+    #panelJuego span {
+      white-space: nowrap;
+    }
+
+    #finalScreen button {
+      width: auto;
+      margin: 0;
+    }
+    #certificado {
+      overflow-wrap: anywhere;
+    }
+
+    body.is-mobile { padding: 10px; }
+    body.is-mobile .container { width: 100%; padding: 18px; border-radius: 16px; }
+    body.is-mobile button { padding: 14px; }
+    body.is-mobile #finalScreen button { width: 100%; }
+    @media print {
+      body { background: white; }
+      .container { box-shadow: none; background: white; }
+      #registro, #barra, #panelJuego, #quiz, #explanation, #nextBtn, #finalScreen button { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="SENA MODO SEGURO 2026.png" alt="Logo SENA" style="width:100%; max-height:140px; object-fit:contain; margin-bottom:20px; border-radius:12px; background:white; padding:10px;">
+    <h1>📘 Manual de Protección de Datos Personales</h1>
+    <div class="subtitle">💻 Oficina de Sistemas - Regional Sucre</div>
+    <div id="registro" style="background:#334155; padding:15px; border-radius:12px; margin-bottom:20px;">
+      <input id="nombre" type="text" placeholder="Nombre Completo" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:none;">
+      <input id="correo" type="email" placeholder="Correo Institucional" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:none;">
+      <button onclick="iniciarJuego()" style="background:#16a34a; color:white;">Iniciar Concurso</button>
+    </div>
+    <div class="progress" id="barra" style="display:none;"><div class="progress-bar" id="progress"></div></div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:15px; display:none;" id="panelJuego">
+      <span id="timer">⏱️ 15 segundos</span>
+      <span id="qCounter">📌 Pregunta 0 / 0</span>
+      <span id="ranking">🏆 Puntaje: 0</span>
+    </div>
+    <div id="quiz" style="display:none;"></div>
+    <div id="explanation" class="explanation" style="display:none;"></div>
+    <button id="nextBtn" onclick="nextQuestion()" style="display:none;">Siguiente</button>
+
+    <div id="finalScreen" style="display:none;">
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+        <button onclick="window.print()" style="background:#2563eb; color:white;">Imprimir / Guardar PDF</button>
+      </div>
+
+      <section id="certificado" style="margin-top:12px; background:white; color:#0f172a; border-radius:16px; border:2px solid #0f172a; padding:18px 18px; box-shadow:0 12px 30px rgba(0,0,0,0.12);">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <img src="SENA MODO SEGURO 2026.png" alt="Logo SENA" style="width:220px; height:90px; object-fit:contain; background:white; border-radius:12px; padding:8px; border:1px solid #e2e8f0;">
+          <div style="flex:1; min-width:220px;">
+            <div style="font-size:26px; font-weight:800; letter-spacing:0.3px;">Certificado de Participación</div>
+            <div style="margin-top:6px; color:#334155;">Juego de Seguridad y Privacidad de la Información</div>
+          </div>
+        </div>
+
+        <div style="height:2px; background:#0f172a; opacity:0.12; margin:16px 0;"></div>
+
+        <div style="font-size:16px; line-height:1.6;">
+          Se certifica que:
+          <div id="certNombre" style="font-size:22px; font-weight:800; margin:10px 0;"></div>
+          identificado(a) con el correo <strong id="certCorreo"></strong>, participó en el concurso y obtuvo el siguiente resultado:
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:14px;">
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#f8fafc;">
+              <div style="font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Puntaje</div>
+              <div id="certPuntaje" style="font-size:16px; font-weight:700;"></div>
+            </div>
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#f8fafc;">
+              <div style="font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Tiempo total</div>
+              <div id="certTiempo" style="font-size:16px; font-weight:700;"></div>
+            </div>
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#f8fafc;">
+              <div style="font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Fecha</div>
+              <div id="certFecha" style="font-size:16px; font-weight:700;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; gap:18px; margin-top:18px; align-items:flex-end; flex-wrap:wrap;">
+            <div style="width:42%; min-width:240px;">
+              <div style="border-top:2px solid #0f172a; opacity:0.25; margin-top:44px;"></div>
+              <div style="font-size:12px; color:#64748b; margin-top:10px;">Firma / Responsable</div>
+            </div>
+            <div style="font-size:12px; color:#64748b;">Certificado generado automáticamente desde el juego (offline).</div>
+          </div>
+        </div>
+      </section>
+
+      <h3 style="margin:16px 0 8px 0;">🏅 Ranking</h3>
+      <ol id="rankingList" style="margin:0; padding-left:20px;"></ol>
+    </div>
+  </div>
+
+  <script>
+    function syncResponsiveMode() {
+      const isMobile = window.matchMedia
+        ? window.matchMedia('(max-width: 480px)').matches
+        : window.innerWidth <= 480;
+      document.body.classList.toggle('is-mobile', isMobile);
+    }
+    window.addEventListener('resize', syncResponsiveMode);
+    window.addEventListener('orientationchange', syncResponsiveMode);
+    syncResponsiveMode();
+
+    const questions = [
+      { q:'Según el Manual de Protección de Datos Personales, ¿cuál es una característica obligatoria de la autorización para el tratamiento de datos personales?', options:['Debe ser previa, expresa e informada.','Debe ser previa, escrita e institucional.','Debe ser previa, verbal e informada.'], answer:0, exp:'La autorización para el tratamiento de datos personales debe ser previa, expresa e informada.' },
+      { q:'¿Cuál es uno de los deberes del encargado del tratamiento de datos personales?', options:['Tratar los datos según instrucciones del responsable.','Tratar los datos según autorización del funcionario que los solicita.','Tratar los datos según necesidad operativa del proceso.'], answer:0, exp:'El encargado debe tratar los datos personales siguiendo las instrucciones del responsable del tratamiento.' },
+      { q:'¿Cuál de los siguientes principios del tratamiento de datos personales indica que la información debe ser veraz, completa y actualizada?', options:['Calidad.','Transparencia.','Finalidad.'], answer:0, exp:'El principio de calidad exige que los datos sean veraces, completos, exactos, actualizados y comprensibles.' },
+      { q:'En el contexto de la Seguridad de la Información, ¿cuál es el objetivo principal de la Confidencialidad?', options:['Garantizar que la información esté disponible para los usuarios autorizados cuando la necesiten.','Asegurar que la información solo sea accesible por personas autorizadas.','Mantener la información libre de modificaciones no autorizadas.'], answer:1, exp:'La confidencialidad busca evitar la divulgación o el acceso no autorizado a la información.' },
+      { q:'Según el Manual de Protección de Datos Personales, ¿cuál es la función principal del aviso de privacidad?', options:['Informar al titular cómo serán tratados sus datos personales.','Autorizar legalmente el tratamiento de los datos personales.','Registrar internamente la aprobación del tratamiento de datos.'], answer:0, exp:'El aviso de privacidad informa al titular sobre el tratamiento de sus datos personales y las condiciones aplicables.' },
+      { q:'¿Cuándo debe presentarse el aviso de privacidad al titular de los datos?', options:['Antes o al momento de recolectar los datos personales.','Después de finalizar el tratamiento de los datos personales.','Únicamente cuando el titular lo solicite por escrito.'], answer:0, exp:'El aviso de privacidad debe presentarse antes o al momento de la recolección de los datos personales.' },
+      { q:'¿Cuál de los siguientes datos se considera dato sensible según el Manual de Protección de Datos Personales?', options:['Huella biométrica del titular.','Correo institucional del titular.','Número de identificación del titular.'], answer:0, exp:'Los datos biométricos (como huellas) se consideran datos sensibles.' },
+      { q:'¿Cuál documento del Sistema de Gestión de Seguridad y Privacidad de la Información (SGSPI) establece los lineamientos para el tratamiento de datos personales en cumplimiento de la Ley 1581 de 2012?', options:['Manual de Seguridad y Privacidad de la Información.','Política de Tratamiento de la Información de Datos Personales.','Política de Seguridad y Privacidad de la Información.'], answer:1, exp:'La Política de Tratamiento de la Información de Datos Personales define los lineamientos para el tratamiento de datos personales conforme a la Ley 1581 de 2012.' },
+      { q:'¿Qué debe hacer un colaborador del SENA si detecta un acceso no autorizado a información personal?', options:['Reportarlo inmediatamente como incidente de seguridad.','Guardar evidencia y reportarlo al cierre de la jornada.','Informarlo solo si afecta información sensible.'], answer:0, exp:'Ante un acceso no autorizado, se debe reportar de inmediato como incidente de seguridad para activar la atención y contención.' },
+      { q:'En la transmisión de datos personales, ¿qué debe existir obligatoriamente entre las partes?', options:['Un contrato, convenio o acto administrativo que regule el tratamiento.','Una autorización verbal del titular.','Un registro interno de intercambio de información.'], answer:0, exp:'Para la transmisión de datos personales debe existir un instrumento (contrato, convenio o acto administrativo) que regule el tratamiento y las obligaciones entre las partes.' },
+      { q:'Antes de transferir datos personales a un tercero, ¿qué debe verificar el SENA?', options:['Que el tercero cumpla con la Ley 1581 de 2012 o tenga un nivel adecuado de protección.','Que el tercero pertenezca al mismo sector institucional.','Que el tercero tenga autorización verbal del titular.'], answer:0, exp:'Antes de transferir datos personales, se debe verificar el cumplimiento normativo y/o el nivel adecuado de protección del tercero.' },
+      { q:'¿Cuál de las siguientes opciones corresponde a una directriz para los colaboradores en el manejo de datos personales?', options:['Utilizar únicamente medios y sistemas institucionales autorizados.','Utilizar medios personales cuando exista urgencia operativa.','Utilizar cualquier canal digital siempre que exista respaldo.'], answer:0, exp:'Para proteger los datos personales, se deben usar únicamente medios y sistemas institucionales autorizados.' }
+    ];
+
+    let current = 0;
+    let participantes = [];
+    let participanteActual = '';
+    let correoActual = '';
+    let score = 0;
+    let timeLeft = 35;
+    let timer;
+    let locked = false;
+    let ultimoResultado = null;
+    let totalTimeMs = 0;
+    let questionStartMs = 0;
+    let currentOptions = [];
+
+    function nowMs() {
+      if (window.performance && typeof window.performance.now === 'function') return window.performance.now();
+      return Date.now();
+    }
+
+    function shuffleInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = 35;
+      questionStartMs = nowMs();
+      document.getElementById('timer').textContent = `⏱️ ${timeLeft} segundos`;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = `⏱️ ${timeLeft} segundos`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          timeLeft = 0;
+          document.getElementById('timer').textContent = '⏱️ 0 segundos';
+          lockAnswers(null);
+        }
+      }, 1000);
+    }
+
+    function iniciarJuego() {
+      const nombre = document.getElementById('nombre').value.trim();
+      const correo = document.getElementById('correo').value.trim();
+
+      if (!nombre || !correo) {
+        alert('Debe completar nombre y correo institucional para iniciar el juego');
+        return;
+      }
+
+      participanteActual = nombre;
+      correoActual = correo;
+      current = 0;
+      score = 0;
+      totalTimeMs = 0;
+      questionStartMs = 0;
+
+      document.getElementById('registro').style.display = 'none';
+      document.getElementById('barra').style.display = 'block';
+      document.getElementById('panelJuego').style.display = 'flex';
+      document.getElementById('quiz').style.display = 'block';
+      document.getElementById('explanation').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('finalScreen').style.display = 'none';
+
+      loadQuestion();
+    }
+
+    function updateScore() {
+      document.getElementById('ranking').textContent = `🏆 Puntaje: ${score}`;
+    }
+
+    function updateProgress() {
+      const denom = Math.max(1, questions.length - 1);
+      const pct = Math.min(100, Math.max(0, (current / denom) * 100));
+      document.getElementById('progress').style.width = `${pct}%`;
+    }
+
+    function loadQuestion() {
+      locked = false;
+      document.getElementById('nextBtn').style.display = 'none';
+
+      const explanationEl = document.getElementById('explanation');
+      explanationEl.style.display = 'none';
+      explanationEl.textContent = '';
+
+      const quizEl = document.getElementById('quiz');
+      quizEl.innerHTML = '';
+
+      updateProgress();
+      updateScore();
+      document.getElementById('qCounter').textContent = `📌 Pregunta ${current + 1} / ${questions.length}`;
+
+      const q = questions[current];
+      currentOptions = shuffleInPlace(
+        q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.answer
+        }))
+      );
+
+      const qEl = document.createElement('div');
+      qEl.className = 'question';
+      qEl.textContent = `${current + 1}. ${q.q}`;
+      quizEl.appendChild(qEl);
+
+      currentOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'neutral';
+        btn.textContent = opt.text;
+        btn.addEventListener('click', () => selectAnswer(idx));
+        quizEl.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (locked) return;
+
+      const selected = currentOptions[selectedIndex];
+      if (selected && selected.isCorrect) score += 10;
+
+      lockAnswers(selectedIndex);
+    }
+
+    function lockAnswers(selectedIndex) {
+      if (locked) return;
+      locked = true;
+
+      clearInterval(timer);
+      if (questionStartMs) {
+        totalTimeMs += Math.max(0, nowMs() - questionStartMs);
+        questionStartMs = 0;
+      }
+
+      const correctIndex = currentOptions.findIndex((o) => o.isCorrect);
+      const quizEl = document.getElementById('quiz');
+      const buttons = Array.from(quizEl.querySelectorAll('button'));
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('neutral', 'correct', 'wrong');
+
+        if (idx === correctIndex) {
+          btn.classList.add('correct');
+        } else if (selectedIndex !== null && selectedIndex !== undefined && idx === selectedIndex) {
+          btn.classList.add('wrong');
+        } else {
+          btn.classList.add('neutral');
+        }
+      });
+
+      const explanationEl = document.getElementById('explanation');
+      const timeNote = (selectedIndex === null || selectedIndex === undefined) ? ' (Tiempo agotado)' : '';
+      explanationEl.textContent = `${questions[current].exp}${timeNote}`;
+      explanationEl.style.display = 'block';
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = (current === questions.length - 1) ? 'Finalizar' : 'Siguiente';
+      nextBtn.style.display = 'block';
+
+      updateScore();
+    }
+
+    function nextQuestion() {
+      if (!locked) return;
+
+      current++;
+      if (current < questions.length) {
+        loadQuestion();
+      } else {
+        finalizarJuego();
+      }
+    }
+
+    function finalizarJuego() {
+      clearInterval(timer);
+
+      ultimoResultado = {
+        nombre: participanteActual,
+        correo: correoActual,
+        score,
+        maxScore: questions.length * 10,
+        timeMs: totalTimeMs,
+        fechaISO: new Date().toISOString()
+      };
+
+      if (participanteActual) {
+        participantes.push({
+          nombre: participanteActual,
+          correo: correoActual,
+          score,
+          timeMs: totalTimeMs
+        });
+      }
+
+      participantes = participantes
+        .slice()
+        .sort((a, b) => (b.score - a.score) || ((a.timeMs ?? 0) - (b.timeMs ?? 0)));
+
+      document.getElementById('registro').style.display = 'none';
+      document.getElementById('panelJuego').style.display = 'none';
+      document.getElementById('barra').style.display = 'none';
+      document.getElementById('quiz').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('explanation').style.display = 'none';
+
+      const fecha = new Date(ultimoResultado.fechaISO);
+      const fechaTexto = fecha.toLocaleDateString('es-CO', {
+        year: 'numeric',
+        month: 'long',
+        day: '2-digit'
+      });
+
+      document.getElementById('certNombre').textContent = ultimoResultado.nombre;
+      document.getElementById('certCorreo').textContent = ultimoResultado.correo;
+      document.getElementById('certPuntaje').textContent = `${ultimoResultado.score} / ${ultimoResultado.maxScore}`;
+      document.getElementById('certTiempo').textContent = formatDuration(ultimoResultado.timeMs);
+      document.getElementById('certFecha').textContent = fechaTexto;
+
+      const rankingList = document.getElementById('rankingList');
+      rankingList.innerHTML = '';
+      participantes.forEach((p) => {
+        const li = document.createElement('li');
+        li.textContent = `${p.nombre} — ${p.score} — ${formatDuration(p.timeMs ?? 0)}`;
+        rankingList.appendChild(li);
+      });
+
+      document.getElementById('finalScreen').style.display = 'block';
+
+      participanteActual = '';
+      correoActual = '';
+      current = 0;
+      score = 0;
+    }
+  </script>
+</body>
+</html>
