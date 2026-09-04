@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concéntrate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14132b;
+    --panel: #1e1c3e;
+    --panel-raised: #262452;
+    --card-back-a: #6c4ab6;
+    --card-back-b: #493c8f;
+    --accent-cyan: #2ec4b6;
+    --accent-gold: #f4d35e;
+    --text: #f5f3ff;
+    --text-muted: #a9a6c9;
+    --danger: #ef6461;
+    --radius-lg: 20px;
+    --radius-sm: 10px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(1200px 800px at 50% -10%, #23205a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px;
+  }
+  h1,h2,h3, .num{
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .stage{
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* ---------- Landing ---------- */
+  .landing{
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    padding: 36px 28px;
+    text-align: center;
+  }
+  .landing .glyphs{
+    font-size: 34px;
+    letter-spacing: 10px;
+    margin-bottom: 6px;
+    opacity: .9;
+  }
+  .landing h1{
+    font-size: 30px;
+    margin: 0 0 8px;
+    line-height: 1.15;
+  }
+  .landing p.sub{
+    color: var(--text-muted);
+    margin: 0 0 26px;
+    font-size: 15px;
+  }
+  label{
+    display:block;
+    text-align:left;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  input[type="email"]{
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid #3a3771;
+    background: #100f26;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  input[type="email"]:focus{ border-color: var(--accent-cyan); }
+  .error-msg{
+    color: var(--danger);
+    font-size: 13px;
+    text-align: left;
+    min-height: 18px;
+    margin-top: 6px;
+  }
+  button{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: transform .1s ease, filter .15s ease;
+  }
+  button:active{ transform: scale(0.97); }
+  .btn-primary{
+    width: 100%;
+    padding: 14px;
+    margin-top: 18px;
+    background: linear-gradient(135deg, var(--accent-cyan), #21a89c);
+    color: #06231f;
+  }
+  .btn-primary:hover{ filter: brightness(1.08); }
+  .btn-ghost{
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    font-size: 13px;
+    border: 1.5px solid #3a3771;
+  }
+  .btn-ghost:hover{ color: var(--text); border-color: var(--accent-cyan); }
+
+  /* ---------- Game screen ---------- */
+  .game{ display:none; }
+  .hud{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+  .hud .metric{ text-align:center; }
+  .hud .metric .label{
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .hud .metric .num{
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud .num.timer{ color: var(--accent-gold); }
+
+  .board{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .card{
+    aspect-ratio: 1 / 1;
+    position: relative;
+    cursor: pointer;
+    perspective: 800px;
+  }
+  .card-inner{
+    position:absolute; inset:0;
+    transform-style: preserve-3d;
+    transition: transform .35s cubic-bezier(.4,.2,.2,1);
+  }
+  .card.flipped .card-inner, .card.matched .card-inner{
+    transform: rotateY(180deg);
+  }
+  .face{
+    position:absolute; inset:0;
+    border-radius: var(--radius-sm);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    backface-visibility: hidden;
+  }
+  .face-back{
+    background: linear-gradient(150deg, var(--card-back-a), var(--card-back-b));
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08);
+  }
+  .face-back::after{
+    content: "?";
+    color: rgba(255,255,255,.35);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .face-front{
+    background: var(--panel-raised);
+    transform: rotateY(180deg);
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 5px;
+    text-align: center;
+  }
+  .face-icon{
+    font-size: 22px;
+    line-height: 1;
+  }
+  .face-label{
+    font-size: 9.5px;
+    line-height: 1.15;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .card.matched .face-label{ color: var(--accent-cyan); }
+  .card.matched .face-front{
+    background: #1c3d3a;
+    box-shadow: inset 0 0 0 1.5px var(--accent-cyan);
+  }
+  .card.wrong .face-front{
+    box-shadow: inset 0 0 0 1.5px var(--danger);
+  }
+
+  .board-footer{
+    margin-top: 18px;
+    text-align: center;
+  }
+
+  /* ---------- Win modal ---------- */
+  .overlay{
+    display:none;
+    position: fixed; inset:0;
+    background: rgba(10,9,26,.7);
+    align-items:center; justify-content:center;
+    padding: 20px;
+    z-index: 10;
+  }
+  .modal{
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    padding: 30px 26px;
+    max-width: 380px;
+    width: 100%;
+    text-align:center;
+  }
+  .modal .trophy{ font-size: 40px; margin-bottom: 6px; }
+  .modal h2{ margin: 0 0 4px; font-size: 22px; }
+  .modal .time-big{
+    font-size: 36px;
+    color: var(--accent-gold);
+    margin: 14px 0 4px;
+    font-weight: 700;
+  }
+  .modal p{ color: var(--text-muted); font-size: 13px; margin: 0 0 20px; }
+  .modal .actions{ display:flex; gap:10px; }
+  .modal .actions button{ flex:1; padding: 12px; }
+
+  /* ---------- Leaderboard ---------- */
+  .board-panel{ display:none; }
+  .lb-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 14px;
+  }
+  .lb-header h2{ margin:0; font-size: 20px; }
+  .lb-list{
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    padding: 6px;
+  }
+  .lb-row{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+  }
+  .lb-row + .lb-row{ border-top: 1px solid #2d2a5c; }
+  .lb-rank{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    width: 26px;
+    color: var(--text-muted);
+  }
+  .lb-row:nth-child(1) .lb-rank{ color: var(--accent-gold); }
+  .lb-info{ flex:1; min-width:0; }
+  .lb-email{
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lb-date{ font-size: 11px; color: var(--text-muted); }
+  .lb-time{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--accent-cyan);
+  }
+  .lb-empty{
+    text-align:center;
+    color: var(--text-muted);
+    font-size: 14px;
+    padding: 30px 10px;
+  }
+  .lb-footer{
+    margin-top: 16px;
+    display:flex;
+    gap: 10px;
+  }
+  .lb-footer button{ flex:1; padding: 13px; }
+  .note{
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align:center;
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- LANDING -->
+  <div class="landing" id="landing">
+    <div class="glyphs">🛡️ 🔑 🎣</div>
+    <h1>Concéntrate: Seguridad de la Información</h1>
+    <p class="sub">Encuentra las parejas de buenas prácticas de seguridad en el menor tiempo posible. Ingresa tu correo para entrar a la tabla de posiciones.</p>
+    <label for="email-input">Correo electrónico</label>
+    <input type="email" id="email-input" placeholder="tu@correo.com" autocomplete="email">
+    <div class="error-msg" id="email-error"></div>
+    <button class="btn-primary" id="start-btn">Jugar</button>
+    <div style="margin-top:14px;">
+      <button class="btn-ghost" id="view-lb-btn">Ver tabla de posiciones</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="game" id="game">
+    <div class="hud">
+      <div class="metric">
+        <div class="label">Tiempo</div>
+        <div class="num timer" id="timer-display">00:00.0</div>
+      </div>
+      <div class="metric">
+        <div class="label">Movimientos</div>
+        <div class="num" id="moves-display">0</div>
+      </div>
+      <div class="metric">
+        <div class="label">Parejas</div>
+        <div class="num" id="pairs-display">0 / 8</div>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="board-footer">
+      <button class="btn-ghost" id="quit-btn">Salir del juego</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="board-panel" id="lb-panel">
+    <div class="lb-header">
+      <h2>Tabla de posiciones</h2>
+    </div>
+    <div class="lb-list" id="lb-list">
+      <div class="lb-empty">Cargando...</div>
+    </div>
+    <div class="lb-footer">
+      <button class="btn-ghost" id="lb-back-btn">Volver</button>
+      <button class="btn-ghost" id="admin-toggle-btn">Vista organizador</button>
+    </div>
+    <div class="lb-footer" id="export-row" style="display:none;">
+      <button class="btn-primary" id="export-csv-btn">Descargar CSV de resultados</button>
+    </div>
+    <p class="note">Los correos y tiempos que envías aquí se guardan en una tabla compartida y son visibles para cualquier persona que juegue.</p>
+  </div>
+
+</div>
+
+<!-- WIN MODAL -->
+<div class="overlay" id="win-overlay">
+  <div class="modal">
+    <div class="trophy">🏆</div>
+    <h2>¡Completaste el juego!</h2>
+    <div class="time-big" id="final-time">00:00.0</div>
+    <p id="final-detail">en 0 movimientos</p>
+    <div class="actions">
+      <button class="btn-ghost" id="play-again-btn">Jugar de nuevo</button>
+      <button class="btn-primary" id="see-lb-btn">Ver tabla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const TOPICS = [
+    { icon: '🛡️', label: 'Seguridad de datos' },
+    { icon: '🔑', label: 'Contraseñas seguras' },
+    { icon: '📲', label: 'Doble autenticación' },
+    { icon: '🎣', label: 'Phishing' },
+    { icon: '💾', label: 'Respaldo o backup' },
+    { icon: '🤝', label: 'Herramientas colaborativas' },
+    { icon: '🧹', label: 'Escritorio limpio' },
+    { icon: '🔄', label: 'Actualizaciones' }
+  ];
+  const LB_PREFIX = 'score:';
+
+  let currentEmail = '';
+  let board = [];
+  let flipped = [];
+  let matchedCount = 0;
+  let moves = 0;
+  let lockBoard = false;
+  let timerInterval = null;
+  let startTime = null;
+  let elapsedMs = 0;
+  let allEntries = [];
+  let adminView = false;
+
+  const landing = document.getElementById('landing');
+  const game = document.getElementById('game');
+  const lbPanel = document.getElementById('lb-panel');
+  const emailInput = document.getElementById('email-input');
+  const emailError = document.getElementById('email-error');
+  const boardEl = document.getElementById('board');
+  const timerDisplay = document.getElementById('timer-display');
+  const movesDisplay = document.getElementById('moves-display');
+  const pairsDisplay = document.getElementById('pairs-display');
+  const winOverlay = document.getElementById('win-overlay');
+  const finalTime = document.getElementById('final-time');
+  const finalDetail = document.getElementById('final-detail');
+  const lbList = document.getElementById('lb-list');
+
+  function showOnly(el){
+    [landing, game, lbPanel].forEach(s => s.style.display = 'none');
+    el.style.display = 'block';
+  }
+
+  function isValidEmail(v){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  }
+
+  function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function formatTime(ms){
+    const totalSec = ms / 1000;
+    const m = Math.floor(totalSec / 60);
+    const s = Math.floor(totalSec % 60);
+    const tenths = Math.floor((ms % 1000) / 100);
+    return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + '.' + tenths;
+  }
+
+  function buildBoard(){
+    board = shuffle([...TOPICS, ...TOPICS]);
+    matchedCount = 0;
+    moves = 0;
+    flipped = [];
+    lockBoard = false;
+    elapsedMs = 0;
+    movesDisplay.textContent = '0';
+    pairsDisplay.textContent = '0 / ' + TOPICS.length;
+    timerDisplay.textContent = '00:00.0';
+    boardEl.innerHTML = '';
+
+    board.forEach((topic, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.index = idx;
+      card.dataset.symbol = topic.label;
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="face face-back"></div>
+          <div class="face face-front">
+            <span class="face-icon">${topic.icon}</span>
+            <span class="face-label">${topic.label}</span>
+          </div>
+        </div>`;
+      card.addEventListener('click', () => onCardClick(card));
+      boardEl.appendChild(card);
+    });
+  }
+
+  function startTimer(){
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+      elapsedMs = Date.now() - startTime;
+      timerDisplay.textContent = formatTime(elapsedMs);
+    }, 100);
+  }
+
+  function stopTimer(){
+    clearInterval(timerInterval);
+  }
+
+  function onCardClick(card){
+    if(lockBoard) return;
+    if(card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    if(!timerInterval) startTimer();
+
+    card.classList.add('flipped');
+    flipped.push(card);
+
+    if(flipped.length === 2){
+      moves++;
+      movesDisplay.textContent = moves;
+      lockBoard = true;
+      const [a, b] = flipped;
+      if(a.dataset.symbol === b.dataset.symbol){
+        setTimeout(() => {
+          a.classList.add('matched');
+          b.classList.add('matched');
+          matchedCount++;
+          pairsDisplay.textContent = matchedCount + ' / ' + TOPICS.length;
+          flipped = [];
+          lockBoard = false;
+          if(matchedCount === TOPICS.length){
+            finishGame();
+          }
+        }, 380);
+      } else {
+        a.classList.add('wrong');
+        b.classList.add('wrong');
+        setTimeout(() => {
+          a.classList.remove('flipped','wrong');
+          b.classList.remove('flipped','wrong');
+          flipped = [];
+          lockBoard = false;
+        }, 700);
+      }
+    }
+  }
+
+  function finishGame(){
+    stopTimer();
+    finalTime.textContent = formatTime(elapsedMs);
+    finalDetail.textContent = 'en ' + moves + ' movimientos';
+    saveScore(currentEmail, elapsedMs, moves);
+    winOverlay.style.display = 'flex';
+  }
+
+  async function saveScore(email, timeMs, moves){
+    try{
+      const key = LB_PREFIX + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+      await window.storage.set(key, JSON.stringify({
+        email, timeMs, moves, date: new Date().toISOString()
+      }), true);
+    }catch(err){
+      console.error('No se pudo guardar el puntaje', err);
+    }
+  }
+
+  function maskEmail(email){
+    const [user, domain] = email.split('@');
+    if(!domain) return email;
+    const visible = user.slice(0, Math.min(2, user.length));
+    return visible + '***@' + domain;
+  }
+
+  async function loadLeaderboard(){
+    lbList.innerHTML = '<div class="lb-empty">Cargando...</div>';
+    try{
+      const listResult = await window.storage.list(LB_PREFIX, true);
+      const keys = (listResult && listResult.keys) || [];
+      if(keys.length === 0){
+        allEntries = [];
+        lbList.innerHTML = '<div class="lb-empty">Todavía nadie ha jugado. ¡Sé el primero!</div>';
+        return;
+      }
+      const entries = [];
+      for(const k of keys){
+        try{
+          const res = await window.storage.get(k, true);
+          if(res && res.value){
+            entries.push(JSON.parse(res.value));
+          }
+        }catch(e){ /* skip missing */ }
+      }
+      entries.sort((a,b) => a.timeMs - b.timeMs);
+      allEntries = entries;
+      renderLeaderboard();
+    }catch(err){
+      lbList.innerHTML = '<div class="lb-empty">No se pudo cargar la tabla de posiciones.</div>';
+      console.error(err);
+    }
+  }
+
+  function renderLeaderboard(){
+    if(allEntries.length === 0){
+      lbList.innerHTML = '<div class="lb-empty">Todavía nadie ha jugado. ¡Sé el primero!</div>';
+      return;
+    }
+    const list = adminView ? allEntries : allEntries.slice(0, 10);
+    lbList.innerHTML = list.map((e, i) => {
+      const d = new Date(e.date);
+      const dateStr = isNaN(d) ? '' : d.toLocaleDateString('es-CO', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+      const emailDisplay = adminView ? (e.email || '') : maskEmail(e.email || '');
+      return `
+        <div class="lb-row">
+          <div class="lb-rank">${i+1}</div>
+          <div class="lb-info">
+            <div class="lb-email">${emailDisplay}</div>
+            <div class="lb-date">${dateStr}${e.moves ? ' · ' + e.moves + ' mov.' : ''}</div>
+          </div>
+          <div class="lb-time">${formatTime(e.timeMs)}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function downloadCSV(){
+    const header = 'Puesto,Correo,Tiempo,Tiempo (ms),Movimientos,Fecha\n';
+    const rows = allEntries.map((e, i) => {
+      const d = new Date(e.date);
+      const dateStr = isNaN(d) ? '' : d.toISOString();
+      const email = (e.email || '').replace(/"/g, '""');
+      return `${i+1},"${email}",${formatTime(e.timeMs)},${e.timeMs},${e.moves || ''},${dateStr}`;
+    }).join('\n');
+    const csv = header + rows;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'resultados-concentrate.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function resetGameState(){
+    stopTimer();
+    timerInterval = null;
+    flipped = [];
+    lockBoard = false;
+  }
+
+  // ---------- Events ----------
+  document.getElementById('start-btn').addEventListener('click', () => {
+    const val = emailInput.value.trim();
+    if(!isValidEmail(val)){
+      emailError.textContent = 'Ingresa un correo válido.';
+      return;
+    }
+    emailError.textContent = '';
+    currentEmail = val;
+    resetGameState();
+    buildBoard();
+    showOnly(game);
+  });
+
+  document.getElementById('view-lb-btn').addEventListener('click', () => {
+    showOnly(lbPanel);
+    loadLeaderboard();
+  });
+
+  document.getElementById('lb-back-btn').addEventListener('click', () => {
+    showOnly(landing);
+  });
+
+  document.getElementById('quit-btn').addEventListener('click', () => {
+    resetGameState();
+    showOnly(landing);
+  });
+
+  document.getElementById('play-again-btn').addEventListener('click', () => {
+    winOverlay.style.display = 'none';
+    resetGameState();
+    buildBoard();
+  });
+
+  document.getElementById('see-lb-btn').addEventListener('click', () => {
+    winOverlay.style.display = 'none';
+    showOnly(lbPanel);
+    loadLeaderboard();
+  });
+
+  emailInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') document.getElementById('start-btn').click();
+  });
+
+  const adminToggleBtn = document.getElementById('admin-toggle-btn');
+  const exportRow = document.getElementById('export-row');
+
+  adminToggleBtn.addEventListener('click', () => {
+    adminView = !adminView;
+    adminToggleBtn.textContent = adminView ? 'Vista pública' : 'Vista organizador';
+    exportRow.style.display = adminView ? 'flex' : 'none';
+    renderLeaderboard();
+  });
+
+  document.getElementById('export-csv-btn').addEventListener('click', downloadCSV);
+
+})();
+</script>
+
+</body>
+</html>
